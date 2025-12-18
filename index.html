@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Redirecting to Local Server...</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 500px;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0088cc;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔄 Перенаправление на локальный сервер</h2>
+        <div class="loader"></div>
+        <p id="status">Получаем параметры авторизации...</p>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; font-family: monospace; font-size: 12px; word-break: break-all;">
+            <div id="debug"></div>
+        </div>
+    </div>
+
+    <script>
+        // Получаем параметры из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const userId = urlParams.get('user_id');
+        const localServer = urlParams.get('local') || 'localhost:5000';
+        
+        // Отображаем информацию для отладки
+        document.getElementById('debug').innerHTML = `
+            Token: ${token || 'не указан'}<br>
+            User ID: ${userId || 'не указан'}<br>
+            Локальный сервер: ${localServer}<br>
+            Полный URL: ${window.location.href}
+        `;
+        
+        if (token && userId) {
+            document.getElementById('status').textContent = 'Перенаправляем на локальный сервер...';
+            
+            // Создаем URL для локального сервера
+            const redirectUrl = `http://${localServer}/auth/confirm?token=${token}&user_id=${userId}`;
+            
+            // Перенаправляем через 2 секунды (чтобы пользователь увидел что происходит)
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 2000);
+            
+            // Также показываем ссылку на случай если редирект не сработает
+            setTimeout(() => {
+                document.getElementById('status').innerHTML = 
+                    `Если перенаправление не сработало,<br>
+                     <a href="${redirectUrl}" style="color: #0088cc;">нажмите здесь</a>`;
+            }, 3000);
+            
+        } else {
+            document.getElementById('status').textContent = 
+                'Ошибка: Не хватает параметров для авторизации.';
+            document.getElementById('status').style.color = 'red';
+        }
+    </script>
+</body>
+</html>
